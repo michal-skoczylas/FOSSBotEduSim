@@ -1,4 +1,5 @@
 import os
+import sys
 import xacro
 from glob import glob
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -62,10 +63,26 @@ def generate_launch_description():
         pkg_pathfinder, 'worlds', LaunchConfiguration('world')
     ])
 
-    start_gazebo = ExecuteProcess(
-        cmd=['gz', 'sim', '-r', world_path],
-        output='screen'
-    )
+    if sys.platform == 'darwin':
+        start_gazebo = ExecuteProcess(
+            cmd=['gz', 'sim', '-r', '-s', world_path],
+            output='screen'
+        )
+        start_gazebo_gui = TimerAction(
+            period=2.0,
+            actions=[
+                ExecuteProcess(
+                    cmd=['gz', 'sim', '-g'],
+                    output='screen'
+                )
+            ]
+        )
+    else:
+        start_gazebo = ExecuteProcess(
+            cmd=['gz', 'sim', '-r', world_path],
+            output='screen'
+        )
+        start_gazebo_gui = None
  
     # Spawner node to add the robot to the simulation
     spawn_entity_node = Node(
@@ -144,6 +161,7 @@ def generate_launch_description():
         ),
         rsp_node,
         start_gazebo,
+        *([start_gazebo_gui] if start_gazebo_gui is not None else []),
         spawn_entity_node,
         rviz2_node,
         ros_gz_bridge,
