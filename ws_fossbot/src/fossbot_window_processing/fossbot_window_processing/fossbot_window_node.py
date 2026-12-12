@@ -1,5 +1,5 @@
 # Import necessary ROS2 libraries and message types
-import rclp
+import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Point
 import cv2
