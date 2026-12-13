@@ -12,6 +12,7 @@ from launch import LaunchDescription
 def generate_launch_description():
     click_topic = LaunchConfiguration("click_pos_topic", default="/click_position")
     cmd_vel_topic = LaunchConfiguration("cmd_vel_topic", default="/cmd_vel")
+    odom_topic = LaunchConfiguration("odom_topic", default="/odom")
     world = LaunchConfiguration("world", default="single_wall.sdf")
 
     fossbot_window_node = Node(
@@ -25,6 +26,16 @@ def generate_launch_description():
             }
         ],
     )
+
+    dashboard_node = Node(
+        package="fossbot_dashboard_processing",
+        executable="fossbot_dashboard_node",
+        name="fossbot_dashboard_node",
+        parameters=[
+            {"cmd_vel_topic": cmd_vel_topic, "odom_topic": odom_topic, "max_vel": 1.0}
+        ],
+    )
+
     sim_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
@@ -40,11 +51,13 @@ def generate_launch_description():
         [
             DeclareLaunchArgument("click_pos_topic", default_value="/click_position"),
             DeclareLaunchArgument("cmd_vel_topic", default_value="/cmd_vel"),
+            DeclareLaunchArgument("odom_topic", default_value="/odom"),
             DeclareLaunchArgument(
                 "world",
                 default_value="single_wall.sdf",
             ),
             sim_launch,
             fossbot_window_node,
+            dashboard_node,
         ]
     )
