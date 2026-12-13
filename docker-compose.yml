@@ -1,0 +1,49 @@
+services:
+  drivers:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.drivers
+    container_name: fossbot_drivers
+    shm_size: "1gb"
+    ports:
+      - "127.0.0.1:6080:6080"
+    environment:
+      - USE_NOVNC=${USE_NOVNC:-true}
+      - SCREEN_RESOLUTION=${SCREEN_RESOLUTION:-1600x900x24}
+      - WORLD=${WORLD:-single_wall.sdf}
+      - START_RVIZ=${START_RVIZ:-false}
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+      - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+      - GZ_IP=127.0.0.1
+      - QT_X11_NO_MITSHM=1
+      - LIBGL_ALWAYS_SOFTWARE=1
+    healthcheck:
+      test: ["CMD-SHELL", "DISPLAY=:99 xdpyinfo >/dev/null 2>&1 || exit 1"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 2s
+    networks:
+      - fossbot_net
+
+  control:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.control
+    container_name: fossbot_control
+    depends_on:
+      drivers:
+        condition: service_healthy
+    environment:
+      - DISPLAY=drivers:99
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+      - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+      - QT_X11_NO_MITSHM=1
+    networks:
+      - fossbot_net
+
+networks:
+  fossbot_net:
+    driver: bridge

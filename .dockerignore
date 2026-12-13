@@ -1,0 +1,13 @@
+ws_fossbot/build
+ws_fossbot/install
+ws_fossbot/log
+ws_fossbot/src/fossbot_lidar_processing
+ws_fossbot/src/fossbot_lidar_processing.zip
+ws_fossbot/src/ros_gz_bridge
+.git
+**/.git
+**/.DS_Store
+**/__pycache__
+**/*.pyc
+.vscode
+**/.vscode

@@ -1,0 +1,30 @@
+FROM ros:jazzy-ros-base
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    python3-colcon-common-extensions \
+    python3-rosdep \
+    python3-opencv \
+    python3-numpy \
+    x11-utils \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+SHELL ["/bin/bash", "-c"]
+
+WORKDIR /ros2_ws
+
+COPY ws_fossbot/src/fossbot_window_processing /ros2_ws/src/fossbot_window_processing
+COPY ws_fossbot/src/fossbot_dashboard_processing /ros2_ws/src/fossbot_dashboard_processing
+
+RUN source /opt/ros/jazzy/setup.bash && \
+    rosdep update && \
+    rosdep install --from-paths /ros2_ws/src --ignore-src -r -y && \
+    colcon build --symlink-install
+
+COPY docker/entrypoint_control.sh /entrypoint_control.sh
+RUN chmod +x /entrypoint_control.sh
+
+ENTRYPOINT ["/entrypoint_control.sh"]

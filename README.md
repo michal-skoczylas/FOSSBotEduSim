@@ -1,5 +1,47 @@
 # FossBot Educational Version
 
+## Control Interface Project (Docker Compose & Pixi)
+
+This repository includes our custom ROS 2 control packages alongside the FOSSBot simulator:
+
+- `fossbot_window_processing`: OpenCV click-to-drive control window (`fossbot_window_node`) and main launch file (`window_node_launch.py`).
+- `fossbot_dashboard_processing`: real-time velocity plot comparing `/cmd_vel` and `/odom` (`fossbot_dashboard_node`).
+
+### Run with Docker Compose (2 containers + noVNC)
+
+The project is split into two containers defined in [docker-compose.yml](docker-compose.yml):
+- `drivers`: runs the FOSSBot Gazebo simulation (`fossbot_educational_description`, `fossbot_educational_sim_hw`) and provides a virtual X11 display with noVNC.
+- `control`: runs only our custom ROS 2 nodes (`fossbot_window_node`, `fossbot_dashboard_node`).
+
+```bash
+docker compose up --build
+```
+
+Then open [http://localhost:6080](http://localhost:6080) in your browser to interact with Gazebo, the control window, and the velocity dashboard.
+
+Optional environment overrides:
+```bash
+WORLD=simple_shapes.sdf START_RVIZ=true docker compose up
+```
+
+To stop and remove the containers:
+```bash
+docker compose down
+```
+
+### Run locally during development (`pixi shell`)
+
+From the parent `ros_ws` directory:
+```bash
+pixi shell
+cd FOSSBotEduSim/ws_fossbot
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch fossbot_window_processing window_node_launch.py
+```
+
+---
+
 - [FossBot Educational Version](#fossbot-educational-version)
   - [Workspace preparation](#workspace-preparation)
     - [Clone the repository](#clone-the-repository)
