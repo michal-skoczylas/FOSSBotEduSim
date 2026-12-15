@@ -79,15 +79,40 @@ def gesture_to_twist(gesture):
 class GestureSteering(Node):
     def __init__(self):
         super().__init__("gesture_steering")
-        self.publisher = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.declare_parameter("cmd_vel_topic", "/cmd_vel")
+        self.declare_parameter(
+            "model_path", os.path.expanduser("~/hand_landmarker.task")
+        )
+        self.declare_parameter("camera_index", 0)
 
-        model_path = os.path.expanduser("~/hand_landmarker.task")
+        cmd_vel_topic = (
+            self.get_parameter("cmd_vel_topic").get_parameter_value().string_value
+        )
+        model_path = os.path.expanduser(
+            self.get_parameter("model_path").get_parameter_value().string_value
+        )
+        camera_index = (
+            self.get_parameter("camera_index").get_parameter_value().integer_value
+        )
+
+        if not os.path.exists(model_path):
+            msg = f"Hand landmarker model not found at: {model_path}"
+            self.get_logger().error(msg)
+            raise FileNotFoundError(msg)
+
+        self.publisher = self.create_publisher(Twist, cmd_vel_topic, 10)
+
         options = vision.HandLandmarkerOptions(
             base_options=mp_python.BaseOptions(model_asset_path=model_path), num_hands=1
         )
         self.landmarker = vision.HandLandmarker.create_from_options(options)
 
-        self.capture = cv2.VideoCapture(0)  # 0 = default webcam
+        self.capture = cv2.VideoCapture(camera_index)  # 0 = default webcam
+        if not self.capture.isOpened():
+            self.get_logger().error(
+                f"Failed to open camera index {camera_index}. "
+                "Verify that the webcam /dev/video* device is connected and mapped into the container."
+            )
         self.timer = self.create_timer(0.1, self.process_frame)  # 10 Hz
 
     def process_frame(self):

@@ -4,23 +4,32 @@
 
 This repository includes our custom ROS 2 control packages alongside the FOSSBot simulator:
 
+- `fossbot_gesture_control`: MediaPipe hand-landmark webcam gesture steering (`gesture_steering`, publishes `/cmd_vel`).
+- `fossbot_gesture_processing`: gesture processing node (`fossbot_gesture_node`).
 - `fossbot_window_processing`: OpenCV click-to-drive control window (`fossbot_window_node`) and main launch file (`window_node_launch.py`).
 - `fossbot_dashboard_processing`: real-time velocity plot comparing `/cmd_vel` and `/odom` (`fossbot_dashboard_node`).
 
-### Run with Docker Compose (2 containers + noVNC)
+### Run with Docker Compose (2 containers + noVNC, ready for Ubuntu)
 
 The project is split into two containers defined in [docker-compose.yml](docker-compose.yml):
 - `drivers`: runs the FOSSBot Gazebo simulation (`fossbot_educational_description`, `fossbot_educational_sim_hw`) and provides a virtual X11 display with noVNC.
-- `control`: runs only our custom ROS 2 nodes (`fossbot_window_node`, `fossbot_dashboard_node`).
+- `control`: runs the custom ROS 2 control nodes (`gesture_steering` and `fossbot_dashboard_node` by default), with `/dev/video0` mapped from the Ubuntu host and `hand_landmarker.task` baked into the image.
 
 ```bash
 docker compose up --build
 ```
 
-Then open [http://localhost:6080](http://localhost:6080) in your browser to interact with Gazebo, the control window, and the velocity dashboard.
+Then open [http://localhost:6080](http://localhost:6080) in your browser to interact with Gazebo, the gesture camera window, and the velocity dashboard (works on both X11 and Wayland without host X11 forwarding).
 
 Optional environment overrides:
 ```bash
+# Switch control mode: gesture (default), window, or all
+CONTROL_MODE=window docker compose up
+
+# Use a different host webcam device (e.g. /dev/video2)
+CAMERA_DEVICE=/dev/video2 docker compose up
+
+# Change Gazebo world or enable RViz
 WORLD=simple_shapes.sdf START_RVIZ=true docker compose up
 ```
 

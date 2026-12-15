@@ -35,12 +35,19 @@ services:
     depends_on:
       drivers:
         condition: service_healthy
+    devices:
+      - "${CAMERA_DEVICE:-/dev/video0}:/dev/video0"
+    group_add:
+      - video
     environment:
       - DISPLAY=drivers:99
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
       - ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
       - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
       - QT_X11_NO_MITSHM=1
+      - CONTROL_MODE=${CONTROL_MODE:-gesture}
+      - CAMERA_INDEX=${CAMERA_INDEX:-0}
+      - MODEL_PATH=${MODEL_PATH:-/root/hand_landmarker.task}
     networks:
       - fossbot_net
 

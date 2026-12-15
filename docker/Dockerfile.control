@@ -7,10 +7,22 @@ RUN apt-get update && apt-get install -y \
     python3-rosdep \
     python3-opencv \
     python3-numpy \
+    python3-pip \
+    curl \
+    v4l-utils \
     x11-utils \
     libgl1 \
+    libegl1 \
+    libgles2 \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
+
+RUN pip3 install --no-cache-dir --break-system-packages "numpy<2" mediapipe && \
+    (pip3 uninstall -y opencv-contrib-python opencv-python || true) && \
+    python3 -c "import cv2, numpy, mediapipe as mp; from mediapipe.tasks import python; from mediapipe.tasks.python import vision; print('cv2:', cv2.__version__, 'numpy:', numpy.__version__, 'mp:', mp.__version__)"
+
+RUN curl -fsSL -o /root/hand_landmarker.task \
+    https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 
 SHELL ["/bin/bash", "-c"]
 
@@ -18,6 +30,8 @@ WORKDIR /ros2_ws
 
 COPY ws_fossbot/src/fossbot_window_processing /ros2_ws/src/fossbot_window_processing
 COPY ws_fossbot/src/fossbot_dashboard_processing /ros2_ws/src/fossbot_dashboard_processing
+COPY ws_fossbot/src/fossbot_gesture_control /ros2_ws/src/fossbot_gesture_control
+COPY ws_fossbot/src/fossbot_gesture_processing /ros2_ws/src/fossbot_gesture_processing
 
 RUN source /opt/ros/jazzy/setup.bash && \
     rosdep update && \
