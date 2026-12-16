@@ -8,10 +8,11 @@ chmod 700 "$XDG_RUNTIME_DIR"
 source /opt/ros/jazzy/setup.bash
 source /ros2_ws/install/setup.bash
 
-export DISPLAY="${DISPLAY:-drivers:99}"
+export DISPLAY="${DISPLAY:-:0}"
 echo "[control] Waiting for X display ${DISPLAY}..."
 until xdpyinfo >/dev/null 2>&1; do
-    sleep 0.5
+    echo "[control] Still waiting for X display ${DISPLAY} (if on Ubuntu host, ensure: xhost +local:docker)..."
+    sleep 1
 done
 echo "[control] Connected to X display ${DISPLAY}."
 

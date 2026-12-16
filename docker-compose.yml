@@ -5,11 +5,11 @@ services:
       dockerfile: docker/Dockerfile.drivers
     container_name: fossbot_drivers
     shm_size: "1gb"
-    ports:
-      - "127.0.0.1:6080:6080"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
     environment:
-      - USE_NOVNC=${USE_NOVNC:-true}
-      - SCREEN_RESOLUTION=${SCREEN_RESOLUTION:-1600x900x24}
+      - USE_NOVNC=${USE_NOVNC:-false}
+      - DISPLAY=${DISPLAY:-:0}
       - WORLD=${WORLD:-single_wall.sdf}
       - START_RVIZ=${START_RVIZ:-false}
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
@@ -17,9 +17,9 @@ services:
       - FASTDDS_BUILTIN_TRANSPORTS=UDPv4
       - GZ_IP=127.0.0.1
       - QT_X11_NO_MITSHM=1
-      - LIBGL_ALWAYS_SOFTWARE=1
+      - LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-1}
     healthcheck:
-      test: ["CMD-SHELL", "DISPLAY=:99 xdpyinfo >/dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "xdpyinfo >/dev/null 2>&1 || exit 1"]
       interval: 2s
       timeout: 2s
       retries: 20
@@ -39,8 +39,10 @@ services:
       - "${CAMERA_DEVICE:-/dev/video0}:/dev/video0"
     group_add:
       - video
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
     environment:
-      - DISPLAY=drivers:99
+      - DISPLAY=${DISPLAY:-:0}
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
       - ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
       - FASTDDS_BUILTIN_TRANSPORTS=UDPv4

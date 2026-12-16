@@ -9,17 +9,22 @@ This repository includes our custom ROS 2 control packages alongside the FOSSBot
 - `fossbot_window_processing`: OpenCV click-to-drive control window (`fossbot_window_node`) and main launch file (`window_node_launch.py`).
 - `fossbot_dashboard_processing`: real-time velocity plot comparing `/cmd_vel` and `/odom` (`fossbot_dashboard_node`).
 
-### Run with Docker Compose (2 containers + noVNC, ready for Ubuntu)
+### Run with Docker Compose (native Ubuntu desktop windows)
 
 The project is split into two containers defined in [docker-compose.yml](docker-compose.yml):
-- `drivers`: runs the FOSSBot Gazebo simulation (`fossbot_educational_description`, `fossbot_educational_sim_hw`) and provides a virtual X11 display with noVNC.
+- `drivers`: runs the FOSSBot Gazebo simulation (`fossbot_educational_description`, `fossbot_educational_sim_hw`) directly on your Ubuntu X11 display (`/tmp/.X11-unix`).
 - `control`: runs the custom ROS 2 control nodes (`gesture_steering` and `fossbot_dashboard_node` by default), with `/dev/video0` mapped from the Ubuntu host and `hand_landmarker.task` baked into the image.
 
+Allow local Docker containers to open windows on your desktop session and start the stack:
+
 ```bash
+xhost +local:docker
 docker compose up --build
 ```
 
-Then open [http://localhost:6080](http://localhost:6080) in your browser to interact with Gazebo, the gesture camera window, and the velocity dashboard (works on both X11 and Wayland without host X11 forwarding).
+Gazebo, the gesture camera window, and the velocity dashboard will open directly as native windows on your Ubuntu desktop (no browser/noVNC required).
+
+*(If you run with `sudo`, use `sudo -E docker compose up --build` so `DISPLAY` is preserved.)*
 
 Optional environment overrides:
 ```bash
